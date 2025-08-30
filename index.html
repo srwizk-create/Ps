@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PRO STORE</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fbfdff; --text:#2c3e50; --card:#ffffff; --brand:#4a90e2; --brand-2:#3475c4; --muted:#7f8c8d; --border:#e9ecef; --success:#27ae60; --danger:#e74c3c; }
+  body.dark{ --bg:#1c2431; --text:#ecf0f1; --card:#2c3e50; --brand:#3498db; --brand-2:#2980b9; --muted:#bdc3c7; --border:#34495e; --success:#2ecc71; --danger:#e74c3c; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Tajawal', sans-serif;transition:background-color .25s, color .25s}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+  .nav{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:16px 18px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand .logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:900;font-size:1.2rem}
+  .nav a, .nav button{color:#fff;text-decoration:none}
+  .pill{background:#ffffff22;border:1px solid #ffffff33;padding:8px 16px;border-radius:999px;backdrop-filter:blur(6px);cursor:pointer;transition:background-color .25s}
+  .pill:hover{background:#ffffff33}
+  .wrap{max-width:1100px;margin:auto;padding:20px}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:16px 0}
+  .search{flex:1;min-width:220px}
+  input[type="search"], input[type="text"], input[type="number"], textarea, select {width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);transition:border-color .25s;font-family:'Tajawal'}
+  input[type="search"]:focus, input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus { border-color: var(--brand); outline: none; }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.08);display:flex;flex-direction:column;transition:transform .2s ease-in-out, box-shadow .2s ease-in-out}
+  .card:hover{transform:translateY(-5px);box-shadow:0 12px 30px rgba(0,0,0,0.12)}
+  .card img{width:100%;max-height:200px;object-fit:contain;border-bottom:1px solid var(--border);padding:10px;background:#f8f9fa}
+  body.dark .card img{background:#2c3e50}
+  .card .b{padding:16px;display:flex;flex-direction:column;flex-grow:1}
+  .price{font-weight:900;font-size:1.2rem;margin:8px 0;color:var(--brand)}
+  .muted{color:var(--muted);font-size:.9rem}
+  .btn{display:inline-block;background:var(--brand);color:#fff;border:none;border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:700;text-align:center;transition:background-color .25s, transform .1s}
+  .btn:hover{background:var(--brand-2);transform:translateY(-1px)}
+  .btn-outline{background:transparent;color:var(--brand);border:2px solid var(--brand);transition:background-color .25s, color .25s}
+  .btn-outline:hover{background:var(--brand);color:#fff}
+  .layout{display:grid;grid-template-columns:1fr;gap:20px}
+  .alert{padding:12px;border-radius:10px;margin-top:10px;font-weight:bold}
+  .alert.success{background:var(--success);color:#fff}
+  .alert.error{background:var(--danger);color:#fff}
+  .stars { color: #f39c12; font-size: 1.1rem; display:inline-block; vertical-align:middle }
+  .review-box{margin-top:12px;border-top:1px solid var(--border);padding-top:8px}
+  .review{background:#f9f9f9;padding:8px 10px;margin-top:8px;border-radius:8px}
+  .review .meta{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+  /* Toast */
+  #toastWrap{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none}
+  .toast{min-width:220px;margin-top:8px;padding:10px 14px;border-radius:10px;color:#fff;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,0.12);display:inline-flex;align-items:center;gap:10px;pointer-events:auto;opacity:0;transform:translateY(-6px) scale(.98);transition:all .28s cubic-bezier(.2,.9,.3,1)}
+  .toast.show{opacity:1;transform:translateY(0) scale(1)}
+  .toast.success{background:var(--success)}
+  .toast.error{background:var(--danger)}
+  .toast .icon{font-size:1.1rem}
+  .cart-btn{display:inline-flex;align-items:center;gap:8px}
+  .cart-badge{background:#fff;color:var(--brand);padding:6px 8px;border-radius:999px;font-weight:900;border:2px solid rgba(255,255,255,0.22);transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+  .pulse{animation:pulseAnim .6s ease-in-out}
+  @keyframes pulseAnim{0%{transform:scale(1)}30%{transform:scale(1.25)}100%{transform:scale(1)}}
+  @media(max-width:560px){
+    .pill{padding:8px 10px}
+    .card img{max-height:160px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="logo">PS</div>
+      <div>
+        <div style="font-weight:900;letter-spacing:1px;font-size:1.2rem">PRO STORE</div>
+        <div style="font-size:.85rem;opacity:.9">أفضل العروض اليومية</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="pill cart-btn" href="cart.html" id="cartBtn">🛒 <span id="cartCount" class="cart-badge">0</span></a>
+      <button class="pill" id="themeBtn" aria-label="تبديل الثيم">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="search"><input id="search" type="search" placeholder="ابحث عن منتج…" oninput="renderFilteredProducts()"></div>
+    <div style="display:flex;gap:10px">
+      <input id="minPrice" type="number" placeholder="أقل سعر">
+      <input id="maxPrice" type="number" placeholder="أعلى سعر">
+      <button class="btn btn-outline" id="filterBtn">فلترة</button>
+      <button class="btn btn-outline" id="clearFilterBtn">مسح</button>
+    </div>
+  </div>
+  <div id="products" class="grid"></div>
+</div>
+
+<!-- Toast container -->
+<div id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+  import { getFirestore, collection, getDocs, addDoc, query, orderBy, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-analytics.js";
+
+  // Firebase configuration (استبدل لو عندك غيرها)
+  const firebaseConfig = {
+    apiKey: "AIzaSyALjr9g-whPuldHDhtYTe0gfsOeNFZSGhw",
+    authDomain: "pro-store-fcb23.firebaseapp.com",
+    projectId: "pro-store-fcb23",
+    storageBucket: "pro-store-fcb23.firebasestorage.app",
+    messagingSenderId: "803227736072",
+    appId: "1:803227736072:web:a053e9d2fc5a04ff7e99bd",
+    measurementId: "G-9GMF1NPSCJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  try { getAnalytics(app); } catch(e){ console.warn("Analytics not initialized:", e); }
+
+  // ---------- Helpers (Storage) ----------
+  const LS_CART = "cart";
+  const LS_THEME = "theme";
+  const PHONE = "201022518190";
+
+  const get = (k, def) => JSON.parse(localStorage.getItem(k) || JSON.stringify(def));
+  const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  if (!localStorage.getItem(LS_CART)) set(LS_CART, []);
+
+  function escapeHtml(s){ return String(s||"").replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function safeId(s){ return String(s||"").replace(/[^a-zA-Z0-9\-_]/g, "_"); }
+
+  // fallback SVG (encoded) to avoid quoting issues
+  const fallbackSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#f3f4f6"></rect><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-size="20">لا توجد صورة</text></svg>`);
+
+  // ---------- Theme ----------
+  const themeBtn = document.getElementById("themeBtn");
+  const applyTheme = () => {
+    const t = localStorage.getItem(LS_THEME) || "light";
+    document.body.classList.toggle("dark", t === "dark");
+    themeBtn.innerHTML = t === "dark" ? '☀️' : '🌙';
+  };
+  const toggleTheme = () => {
+    const cur = localStorage.getItem(LS_THEME) || "light";
+    localStorage.setItem(LS_THEME, cur === "light" ? "dark" : "light");
+    applyTheme();
+  };
+  themeBtn.addEventListener("click", toggleTheme);
+  applyTheme();
+
+  // ---------- DOM refs ----------
+  const productsBox = document.getElementById("products");
+  const search = document.getElementById("search");
+  const minPrice = document.getElementById("minPrice");
+  const maxPrice = document.getElementById("maxPrice");
+  const cartCountEl = document.getElementById("cartCount");
+  const filterBtn = document.getElementById("filterBtn");
+  const clearFilterBtn = document.getElementById("clearFilterBtn");
+
+  // ---------- State ----------
+  let allProducts = [];
+
+  // ---------- Stars helper ----------
+  const getStars = (rating) => {
+    const fullStar = '⭐';
+    const emptyStar = '☆';
+    if (!rating) return emptyStar.repeat(5);
+    const r = Math.max(0, Math.min(5, Math.round(rating)));
+    return fullStar.repeat(r) + emptyStar.repeat(5 - r);
+  };
+
+  // ---------- Product card (returns HTML) ----------
+  function productCard(p){
+    const sid = safeId(p.id);
+    const name = escapeHtml(p.name || "منتج");
+    const desc = escapeHtml(p.desc || "");
+    const price = (p.price === undefined || p.price === null) ? "0" : Number(p.price).toFixed(0);
+    const img = p.image ? escapeHtml(p.image) : `data:image/svg+xml;utf8,${fallbackSvg}`;
+    const waText = encodeURIComponent(`مرحبًا، أريد شراء: ${p.name || ""} بسعر ${price} ج.م`);
+    return `
+      <div class="card">
+        <img src="${img}" alt="${name}">
+        <div class="b">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <h3 style="margin:0;font-size:1.1rem">${name}</h3>
+            <div id="ratingDisplay-${sid}" class="stars" title="متوسط التقييم"></div>
+          </div>
+          <div class="price">${price} ج.م</div>
+          <div class="muted" style="margin-top:6px;flex-grow:1">${desc}</div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn" onclick='addToCart(${JSON.stringify(p.id)})'>أضف للسلة</button>
+            <a class="btn btn-outline" href="https://wa.me/${PHONE}?text=${waText}" target="_blank">شراء سريع</a>
+          </div>
+
+          <div class="review-box" id="reviewBox-${sid}">
+            <h4 style="margin:8px 0 6px 0;font-size:1rem">التعليقات</h4>
+            <div id="reviews-${sid}" class="muted">جارٍ تحميل التعليقات...</div>
+
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+              <select id="rating-${sid}" style="width:110px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card)">
+                <option value="">اختر تقييم</option>
+                <option value="1">⭐</option>
+                <option value="2">⭐⭐</option>
+                <option value="3">⭐⭐⭐</option>
+                <option value="4">⭐⭐⭐⭐</option>
+                <option value="5" selected>⭐⭐⭐⭐⭐</option>
+              </select>
+              <input id="review-${sid}" type="text" placeholder="اكتب تعليقك" style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--card)">
+              <button class="btn" type="button" onclick='submitReview(${JSON.stringify(p.id)})'>إرسال</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- Render & Filter ----------
+  function renderFilteredProducts(){
+    const qRaw = (search.value || "").trim();
+    const q = qRaw.toLowerCase();
+    if (q === "yassen2010") { window.location.href = "login.html"; return; }
+
+    const min = parseFloat(minPrice.value || "");
+    const max = parseFloat(maxPrice.value || "");
+
+    const anyFilter = q !== "" || !isNaN(min) || !isNaN(max);
+
+    const source = allProducts || [];
+    const filtered = anyFilter
+      ? source.filter(p => {
+          const combined = ((p.name||"") + " " + (p.desc||"")).toLowerCase();
+          const okQ = !q || combined.includes(q);
+          const okMin = isNaN(min) || Number(p.price) >= min;
+          const okMax = isNaN(max) || Number(p.price) <= max;
+          return okQ && okMin && okMax;
+        })
+      : source;
+
+    productsBox.innerHTML = filtered.map(productCard).join("") || `<div class="muted" style="width:100%; text-align:center;">لا توجد منتجات مطابقة</div>`;
+
+    // بعد العرض — حمّل التعليقات لكل منتج ظاهر
+    filtered.forEach(p => {
+      loadReviews(p.id).catch(e=>console.error("loadReviews err:",e));
+    });
+  }
+
+  filterBtn.addEventListener("click", renderFilteredProducts);
+  clearFilterBtn.addEventListener("click", ()=>{
+    search.value = "";
+    minPrice.value = "";
+    maxPrice.value = "";
+    renderFilteredProducts();
+  });
+  search.addEventListener("input", renderFilteredProducts);
+
+  // ---------- Toast ----------
+  const toastWrap = document.getElementById("toastWrap");
+  let toastTimeouts = [];
+  function showToast(msg, type = "success", timeout = 2000){
+    const t = document.createElement("div");
+    t.className = `toast ${type}`;
+    t.innerHTML = `<span class="icon">${type==="success"?"✅":"⚠️"}</span><span>${escapeHtml(msg)}</span>`;
+    toastWrap.appendChild(t);
+    requestAnimationFrame(()=>t.classList.add("show"));
+    const to = setTimeout(()=>{
+      t.classList.remove("show");
+      setTimeout(()=> t.remove(), 300);
+    }, timeout);
+    toastTimeouts.push(to);
+  }
+  window.addEventListener("beforeunload", ()=> toastTimeouts.forEach(t=>clearTimeout(t)));
+
+  // ---------- Cart ----------
+  const updateCartCount = () => {
+    const cart = get(LS_CART, []);
+    const count = cart.reduce((total, item) => total + item.qty, 0);
+    cartCountEl.textContent = count;
+  };
+
+  function animateCartBadge(){
+    cartCountEl.classList.remove("pulse");
+    void cartCountEl.offsetWidth;
+    cartCountEl.classList.add("pulse");
+  }
+
+  function addToCart(productId){
+    const prod = allProducts.find(p => p.id === productId);
+    if (!prod){
+      showToast("المنتج غير موجود", "error");
+      return;
+    }
+    const cart = get(LS_CART, []);
+    const idx = cart.findIndex(i => i.id === productId);
+    if (idx > -1) cart[idx].qty += 1;
+    else cart.push({ id: prod.id, name: prod.name, price: Number(prod.price||0), image: prod.image||"", qty: 1 });
+    set(LS_CART, cart);
+    updateCartCount();
+    animateCartBadge();
+    showToast("تم إضافة المنتج إلى السلة!", "success", 1400);
+  }
+  window.addToCart = addToCart;
+
+  // ---------- Firestore: fetch products ----------
+  async function fetchProducts(){
+    productsBox.innerHTML = `<div class="muted" style="width:100%; text-align:center;">جاري تحميل المنتجات...</div>`;
+    try {
+      const querySnapshot = await getDocs(collection(db, "products"));
+      allProducts = querySnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderFilteredProducts();
+    } catch (e) {
+      console.error("Error fetching products:", e);
+      productsBox.innerHTML = `<div class="muted" style="width:100%; text-align:center;">فشل تحميل المنتجات. افتح الكونسول (F12) لمعرفة السبب.</div>`;
+    }
+  }
+
+  // ---------- Load reviews for a product and update avg rating -------
+  async function loadReviews(productId){
+    try {
+      const sid = safeId(productId);
+      // Fetch all reviews for this product
+      const q = query(collection(db, "products", productId, "reviews"));
+      const snap = await getDocs(q);
+      const allReviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      // Filter to show only active reviews
+      const activeReviews = allReviews.filter(r => r.active);
+      
+      // Sort client-side by time
+      activeReviews.sort((a,b) => {
+          const timeA = a.time ? (typeof a.time.toDate === 'function' ? a.time.toDate().getTime() : a.time) : 0;
+          const timeB = b.time ? (typeof b.time.toDate === 'function' ? b.time.toDate().getTime() : b.time) : 0;
+          return timeB - timeA;
+      });
+
+      // compute average rating of active reviews
+      const avg = activeReviews.length ? (activeReviews.reduce((s,r)=>s + (Number(r.rating)||0), 0) / activeReviews.length) : 0;
+      
+      // update rating display
+      const ratingEl = document.getElementById(`ratingDisplay-${sid}`);
+      if (ratingEl){
+        const starsHtml = `<span class="stars">${getStars(Math.round(avg))}</span> <span class="muted" style="margin-left:6px;font-size:.9rem">(${activeReviews.length}) ${avg ? avg.toFixed(1) : ""}</span>`;
+        ratingEl.innerHTML = starsHtml;
+      }
+      
+      // render reviews
+      const box = document.getElementById(`reviews-${sid}`);
+      if (box){
+        if (!activeReviews.length) {
+          box.innerHTML = `<div class="muted">لا توجد تعليقات</div>`;
+        } else {
+          box.innerHTML = activeReviews.map(r => {
+            const text = escapeHtml(r.text || r.comment || "");
+            // format time
+            let date = "";
+            try {
+              if (r.time && typeof r.time.toDate === "function") date = r.time.toDate().toLocaleString('ar-EG');
+              else if (typeof r.time === "number") date = new Date(r.time).toLocaleString('ar-EG');
+              else if (r.time instanceof Date) date = r.time.toLocaleString('ar-EG');
+            } catch(e){ date = ""; }
+            const stars = getStars(r.rating || 0);
+            return `<div class="review"><div class="meta"><b>${stars}</b> <span class="muted" style="margin-inline-start:8px">${date}</span></div><div>${text}</div></div>`;
+          }).join("");
+        }
+      }
+    } catch (e) {
+      console.error("loadReviews error:", e);
+      const box = document.getElementById(`reviews-${sid}`);
+      if(box) box.innerHTML = `<div class="muted">فشل تحميل التعليقات.</div>`;
+    }
+  }
+
+  // ---------- Submit review ----------
+  async function submitReview(productId){
+    try {
+      const sid = safeId(productId);
+      const txtEl = document.getElementById(`review-${sid}`);
+      const rateEl = document.getElementById(`rating-${sid}`);
+      if (!txtEl || !rateEl) { showToast("خطأ داخلي: عنصر التعليق غير موجود", "error"); return; }
+      const text = txtEl.value.trim();
+      const rating = parseInt(rateEl.value);
+      if (!text){ alert("من فضلك اكتب تعليق"); return; }
+      if (!rating || rating < 1 || rating > 5){ alert("اختر تقييم من 1 إلى 5"); return; }
+      // save with 'active' status
+      await addDoc(collection(db, "products", productId, "reviews"), {
+        text,
+        rating,
+        time: serverTimestamp(),
+        active: true
+      });
+      txtEl.value = "";
+      showToast("تم نشر تعليقك", "success", 1200);
+      // reload reviews
+      await loadReviews(productId);
+    } catch (e) {
+      console.error("submitReview error:", e);
+      showToast("فشل إرسال التعليق", "error");
+    }
+  }
+  window.submitReview = submitReview;
+
+  // ---------- Init ----------
+  fetchProducts();
+  updateCartCount();
+  window.renderFilteredProducts = renderFilteredProducts;
+
+</script>
+</body>
+</html>

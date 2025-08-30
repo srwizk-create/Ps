@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>لوحة الأدمن - PRO STORE</title>
+<!-- PWA manifest + theme + favicon placeholders -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0ea5e9">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<!-- register service worker -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(reg => console.log('SW registered', reg.scope))
+      .catch(err => console.warn('SW failed', err));
+  });
+}
+</script>
+
+
+<!-- احتفظت بنفس CSS / ستايل الصفحة الأصلية -->
+<style>
+  :root{ --bg:#f5f7fb; --text:#1f2937; --card:#ffffff; --brand:#0ea5e9; --brand-2:#0369a1; --border:#e5e7eb; --muted:#6b7280 }
+  body.dark{ --bg:#0b1220; --text:#e5e7eb; --card:#0f172a; --brand:#22d3ee; --brand-2:#0891b2; --border:#1f2a44; --muted:#94a3b8 }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Tajawal', sans-serif;transition:.25s}
+  header{background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff}
+  .nav{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+  .pill{background:#ffffff22;border:1px solid #ffffff33;padding:8px 14px;border-radius:999px;cursor:pointer}
+  .wrap{max-width:1100px;margin:auto;padding:16px;display:grid;gap:18px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 6px 16px #0000000a}
+  .title{margin:0 0 10px}
+  label{font-size:.9rem;color:var(--muted)}
+  input[type="text"], input[type="number"], textarea, select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-family:'Tajawal'}
+  input[type="file"]{padding:8px}
+  textarea{min-height:80px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .card{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}
+  .card img{width:100%;height:160px;object-fit:cover}
+  .b{padding:10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{background:var(--brand);color:#fff;border:none;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:700}
+  .btn-outline{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+  .muted{color:var(--muted)}
+  .chip{border:1px solid var(--border);border-radius:999px;padding:4px 8px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){ .two{grid-template-columns:1fr} }
+  .review-card{padding:12px;border-radius:10px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#fbfdff);}
+  .status-chip {
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #fff;
+    background-color: #e74c3c; /* Red for inactive */
+  }
+  .status-chip.active {
+    background-color: #2ecc71; /* Green for active */
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <strong>لوحة الأدمن - PRO STORE</strong>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="pill" style="color:#fff;text-decoration:none" href="index.html">عرض المتجر</a>
+      <button id="themeBtn" class="pill">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- إدارة المنتجات -->
+  <div class="panel">
+    <h3 class="title">المنتجات</h3>
+    <div class="two">
+      <div>
+        <label>اسم المنتج</label>
+        <input id="pName" type="text" placeholder="مثال: سماعات M10">
+      </div>
+      <div>
+        <label>السعر (ج.م)</label>
+        <input id="pPrice" type="number" placeholder="مثال: 399">
+      </div>
+      <div style="grid-column:1/-1">
+        <label>الوصف</label>
+        <textarea id="pDesc" placeholder="وصف مختصر"></textarea>
+      </div>
+      <div>
+        <label>صورة المنتج (رابط أو اترك لتستخدم الـ Data URL عند التحميل)</label><br>
+        <input id="pImage" type="file" accept="image/*">
+      </div>
+      <div style="display:grid;align-items:end">
+        <button class="btn" id="addProduct">إضافة / تحديث المنتج</button>
+      </div>
+      <input id="editingProductId" type="hidden">
+    </div>
+
+    <div style="margin-top:14px" class="grid" id="productsGrid"></div>
+  </div>
+
+  <!-- إدارة الكوبونات -->
+  <div class="panel">
+    <h3 class="title">كوبونات الخصم</h3>
+    <div class="two">
+      <div>
+        <label>كود الكوبون</label>
+        <input id="cCode" type="text" placeholder="مثال: SAVE10">
+      </div>
+      <div>
+        <label>النوع</label>
+        <select id="cType">
+          <option value="percent">نسبة %</option>
+          <option value="fixed">مبلغ ثابت</option>
+        </select>
+      </div>
+      <div>
+        <label>قيمة الخصم</label>
+        <input id="cValue" type="number" placeholder="مثال: 10 أو 50">
+      </div>
+      <div style="display:grid;align-items:end">
+        <button class="btn" id="addCoupon">إضافة / تحديث كوبون</button>
+      </div>
+      <input id="editingCouponId" type="hidden">
+    </div>
+
+    <div id="couponsList" style="margin-top:12px;display:grid;gap:8px"></div>
+  </div>
+
+  <!-- إدارة التقييمات -->
+  <div class="panel">
+    <h3 class="title">التعليقات ⭐</h3>
+    <div id="reviewsList" style="margin-top:16px;display:grid;gap:12px"></div>
+  </div>
+</div>
+
+<script type="module">
+  // Firebase imports
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    getDocs,
+    doc,
+    setDoc,
+    deleteDoc,
+    getDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-analytics.js";
+
+  // Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyALjr9g-whPuldHDhtYTe0gfsOeNFZSGhw",
+    authDomain: "pro-store-fcb23.firebaseapp.com",
+    projectId: "pro-store-fcb23",
+    storageBucket: "pro-store-fcb23.firebasestorage.app",
+    messagingSenderId: "803227736072",
+    appId: "1:803227736072:web:a053e9d2fc5a04ff7e99bd",
+    measurementId: "G-9GMF1NPSCJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  try { getAnalytics(app); } catch(e){ /* ignore analytics errors */ }
+
+  // helpers
+  const LS_THEME="theme";
+  const get=(k,def)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(def));
+  const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+  // theme
+  const themeBtn=document.getElementById("themeBtn");
+  function applyTheme(){const t=localStorage.getItem(LS_THEME)||"light";document.body.classList.toggle("dark",t==="dark");themeBtn.textContent=t==="dark"?"☀️":"🌙";}
+  function toggleTheme(){const cur=localStorage.getItem(LS_THEME)||"light";localStorage.setItem(LS_THEME,cur==="light"?"dark":"light");applyTheme()}
+  themeBtn.addEventListener("click",toggleTheme); applyTheme();
+
+  // DOM refs - products
+  const pName=document.getElementById("pName");
+  const pPrice=document.getElementById("pPrice");
+  const pDesc=document.getElementById("pDesc");
+  const pImage=document.getElementById("pImage");
+  const productsGrid=document.getElementById("productsGrid");
+  const editPid=document.getElementById("editingProductId");
+
+  // coupons refs
+  const cCode=document.getElementById("cCode");
+  const cType=document.getElementById("cType");
+  const cValue=document.getElementById("cValue");
+  const editCid=document.getElementById("editingCouponId");
+  const couponsList=document.getElementById("couponsList");
+
+  // reviews refs
+  const reviewsList = document.getElementById("reviewsList");
+
+  // products name map (id -> name)
+  const productsNameMap = new Map();
+
+  // helper to preview product card (same style)
+  function previewProductCard(p){
+    return `
+      <div class="card">
+        <img src="${p.image || ''}" alt="${escapeHtml(p.name)}">
+        <div class="b">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${escapeHtml(p.name)}</strong>
+            <span class="chip">${Number(p.price||0).toFixed(0)} ج.م</span>
+          </div>
+          <div class="muted" style="margin:6px 0">${escapeHtml(p.desc??"")}</div>
+          <div class="row">
+            <button class="btn" onclick='window.editProduct("${p.id}")'>تعديل</button>
+            <button class="btn btn-outline" onclick='window.deleteProduct("${p.id}")'>حذف</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function escapeHtml(s){ return String(s||"").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  function fileToDataUrl(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=rej;r.readAsDataURL(file);});}
+
+  // ---------------- Products ----------------
+  async function renderProducts(){
+      productsGrid.innerHTML = `<div class="muted">جاري تحميل المنتجات...</div>`;
+      try {
+          const querySnapshot = await getDocs(collection(db, "products"));
+          const products = querySnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          // update productsNameMap
+          productsNameMap.clear();
+          for(const p of products){
+            productsNameMap.set(p.id, p.name);
+          }
+          productsGrid.innerHTML = products.length? products.map(previewProductCard).join("") : `<div class="muted">لا توجد منتجات بعد</div>`;
+          return products;
+      } catch (e) {
+          console.error("Error fetching products: ", e);
+          productsGrid.innerHTML = `<div class="muted">فشل تحميل المنتجات.</div>`;
+          return [];
+      }
+  }
+
+  async function saveProduct(){
+    const name=pName.value.trim(), price=Number(pPrice.value), desc=pDesc.value.trim();
+    if(!name || !price){ alert("ادخل اسم المنتج والسعر."); return; }
+    let imgData=null;
+    if(pImage.files[0]) imgData=await fileToDataUrl(pImage.files[0]);
+
+    const id=editPid.value || doc(collection(db, "products")).id;
+    const productRef = doc(db, "products", id);
+    const productData = { name, price, desc };
+    if (imgData) {
+        productData.image = imgData;
+    } else {
+        // fetch old image if editing
+        try {
+          const oldProductDoc = await getDoc(productRef);
+          if (oldProductDoc.exists()) {
+              productData.image = oldProductDoc.data().image;
+          }
+        } catch(_){}
+    }
+
+    try {
+        await setDoc(productRef, productData, { merge: true });
+        clearProductForm(); await renderProducts(); showToast("تم الحفظ ✅");
+    } catch (e) {
+        console.error("Error adding/updating document: ", e);
+        alert("فشل الحفظ. راجع الكونسول.");
+    }
+  }
+
+  async function editProduct(id){
+    const productRef = doc(db, "products", id);
+    try{
+      const productDoc = await getDoc(productRef);
+      if (!productDoc.exists()) return;
+      const p = productDoc.data();
+      editPid.value=productDoc.id; pName.value=p.name; pPrice.value=p.price; pDesc.value=p.desc||"";
+      window.scrollTo({top:0,behavior:"smooth"});
+    }catch(e){ console.error(e) }
+  }
+
+  async function deleteProduct(id){
+    if(!confirm("حذف هذا المنتج؟")) return;
+    try {
+        await deleteDoc(doc(db, "products", id));
+        await renderProducts();
+        showToast("تم حذف المنتج");
+    } catch (e) {
+        console.error("Error deleting document: ", e);
+        alert("فشل الحذف. راجع الكونسول.");
+    }
+  }
+
+  function clearProductForm(){
+    editPid.value=""; pName.value=""; pPrice.value=""; pDesc.value=""; pImage.value="";
+  }
+  document.getElementById("addProduct").addEventListener("click", saveProduct);
+
+  // ---------------- Coupons ----------------
+  function previewCouponCard(c){
+    return `
+      <div class="panel" style="padding:10px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center">
+        <div>
+          <div><strong>${escapeHtml(c.code)}</strong> <span class="chip">${c.type==="percent"?"%":"ج.م"} ${escapeHtml(String(c.value))}</span></div>
+          <div class="muted">${c.active?"مفعل":"معطل"}</div>
+        </div>
+        <div class="row">
+          <button class="btn" onclick='window.editCoupon("${c.id}")'>تعديل</button>
+          <button class="btn btn-outline" onclick='window.toggleCoupon("${c.id}")'>${c.active?"تعطيل":"تفعيل"}</button>
+          <button class="btn btn-outline" onclick='window.deleteCoupon("${c.id}")'>حذف</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function renderCoupons(){
+    couponsList.innerHTML = `<div class="muted">جاري تحميل الكوبونات...</div>`;
+    try {
+        const querySnapshot = await getDocs(collection(db, "coupons"));
+        const coupons = querySnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        couponsList.innerHTML = coupons.length? coupons.map(previewCouponCard).join("") : `<div class="muted">لا توجد كوبونات</div>`;
+    } catch (e) {
+        console.error("Error fetching coupons: ", e);
+        couponsList.innerHTML = `<div class="muted">فشل تحميل الكوبونات.</div>`;
+    }
+  }
+
+  async function saveCoupon(){
+    const code=cCode.value.trim(); const value=Number(cValue.value); const type=cType.value;
+    if(!code || !value){ alert("اكتب كود الكوبون وقيمته."); return; }
+    
+    const id=editCid.value || doc(collection(db, "coupons")).id;
+    const couponRef = doc(db, "coupons", id);
+    const couponData = { id, code, type, value, active:true };
+
+    try {
+        await setDoc(couponRef, couponData, { merge: true });
+        clearCouponForm(); await renderCoupons(); showToast("تم حفظ الكوبون ✅");
+    } catch (e) {
+        console.error("Error adding/updating coupon: ", e);
+        alert("فشل الحفظ. راجع الكونسول.");
+    }
+  }
+
+  async function editCoupon(id){
+    const couponRef = doc(db, "coupons", id);
+    try{
+      const couponDoc = await getDoc(couponRef);
+      if (!couponDoc.exists()) return;
+      const c = couponDoc.data();
+      editCid.value=couponDoc.id; cCode.value=c.code; cType.value=c.type; cValue.value=c.value;
+      window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+    }catch(e){ console.error(e) }
+  }
+
+  async function toggleCoupon(id){
+    const couponRef = doc(db, "coupons", id);
+    try{
+      const couponDoc = await getDoc(couponRef);
+      if (!couponDoc.exists()) return;
+      const newActiveState = !couponDoc.data().active;
+      await setDoc(couponRef, { active: newActiveState }, { merge: true });
+      await renderCoupons();
+    }catch(e){ console.error(e); alert("فشل تغيير حالة الكوبون.") }
+  }
+
+  async function deleteCoupon(id){
+    if(!confirm("حذف هذا الكوبون؟")) return;
+    try {
+        await deleteDoc(doc(db, "coupons", id));
+        await renderCoupons();
+        showToast("تم حذف الكوبون");
+    } catch (e) {
+        console.error("Error deleting coupon: ", e);
+        alert("فشل الحذف. راجع الكونسول.");
+    }
+  }
+  function clearCouponForm(){ editCid.value=""; cCode.value=""; cValue.value=""; cType.value="percent"; }
+  document.getElementById("addCoupon").addEventListener("click", saveCoupon);
+
+  // Expose product/coupon funcs globally for inline onclick
+  window.editProduct = editProduct;
+  window.deleteProduct = deleteProduct;
+  window.editCoupon = editCoupon;
+  window.toggleCoupon = toggleCoupon;
+  window.deleteCoupon = deleteCoupon;
+
+  // ---------------- Reviews ----------------
+  function previewReviewItem(review){
+    const pName = productsNameMap.get(review.productId) || review.productId || "منتج غير معروف";
+    const statusText = review.active ? 'مفعل' : 'معطل';
+    const statusClass = review.active ? 'active' : '';
+    const toggleText = review.active ? 'تعطيل' : 'تفعيل';
+
+    return `
+      <div class="review-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div>
+          <div><strong>${escapeHtml(pName)}</strong> — ⭐ ${escapeHtml(String(review.rating))}</div>
+          <div class="muted" style="margin-top:6px">${review.comment ? escapeHtml(review.comment) : escapeHtml(review.text)}</div>
+          <div style="margin-top:8px;"><span class="status-chip ${statusClass}">${statusText}</span></div>
+        </div>
+        <div class="row">
+          <button class="btn btn-outline" type="button" onclick='window.toggleReviewStatus("${review.productId}", "${review.id}", ${!review.active})'>${toggleText}</button>
+          <button class="btn btn-outline" type="button" onclick='window.deleteReview("${review.productId}", "${review.id}")'>حذف</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function renderReviews(){
+    if (!reviewsList) return;
+    reviewsList.innerHTML = `<div class="muted" style="width:100%; text-align:center;">جاري تحميل التعليقات...</div>`;
+
+    try {
+      const productsSnap = await getDocs(collection(db, "products"));
+      
+      const allReviewsPromises = productsSnap.docs.map(productDoc => {
+        const productId = productDoc.id;
+        // Return a promise that fetches the reviews for this product
+        return getDocs(collection(db, "products", productId, "reviews"))
+          .then(reviewsSnap => {
+            // Map each review doc to a data object including the product ID
+            return reviewsSnap.docs.map(reviewDoc => ({
+              id: reviewDoc.id,
+              productId: productId,
+              ...reviewDoc.data()
+            }));
+          });
+      });
+
+      // Wait for all promises to resolve
+      const reviewsArrays = await Promise.all(allReviewsPromises);
+      
+      // Flatten the array of arrays into a single array
+      const allReviews = reviewsArrays.flat();
+
+      // Filter and sort the reviews
+      const validReviews = allReviews.filter(r => r && r.time);
+      validReviews.sort((a,b) => (b.time?.toMillis() || 0) - (a.time?.toMillis() || 0));
+
+      reviewsList.innerHTML = validReviews.length ?
+        validReviews.map(previewReviewItem).join("") :
+        `<div class="muted" style="width:100%; text-align:center;">لا توجد تعليقات</div>`;
+    } catch (e) {
+      console.error("Error fetching reviews:", e);
+      reviewsList.innerHTML = `<div class="muted" style="width:100%; text-align:center;">فشل تحميل التعليقات. راجع الكونسول للمزيد من التفاصيل.</div>`;
+    }
+  }
+
+  async function toggleReviewStatus(productId, reviewId, newStatus){
+      try {
+        const reviewRef = doc(db, "products", productId, "reviews", reviewId);
+        await setDoc(reviewRef, { active: newStatus }, { merge: true });
+        showToast("تم تحديث حالة التعليق ✅");
+        // Reload reviews on admin page
+        await renderReviews();
+        // Also a good idea to notify the index page to reload reviews if it's open
+        // (but this needs a real-time listener, which we'll add next if needed)
+      } catch (e) {
+        console.error("Error toggling review status:", e);
+        alert("فشل تحديث حالة التعليق. راجع الكونسول.");
+      }
+  }
+  window.toggleReviewStatus = toggleReviewStatus;
+
+
+  async function deleteReview(productId, reviewId){
+    if (!confirm("حذف هذا التعليق؟")) return;
+    try{
+      const reviewRef = doc(db, "products", productId, "reviews", reviewId);
+      await deleteDoc(reviewRef);
+      await renderReviews();
+      showToast("تم حذف التعليق ✅");
+    }catch(e){
+      console.error(e);
+      alert("فشل حذف التعليق.");
+    }
+  }
+  window.deleteReview = deleteReview;
+
+  // ---------------- Toast small helper ----------------
+  function showToast(msg){
+    // simple alert replacement (non-blocking)
+    const t = document.createElement('div');
+    t.style.position='fixed'; t.style.right='20px'; t.style.bottom='20px';
+    t.style.background='rgba(0,0,0,0.8)'; t.style.color='#fff'; t.style.padding='10px 14px';
+    t.style.borderRadius='8px'; t.style.zIndex=9999; t.innerText=msg;
+    document.body.appendChild(t);
+    setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),300); },1600);
+  }
+
+  // ---------------- Init ----------------
+  async function init(){
+    await renderProducts();
+    await renderCoupons();
+    // Fetch and render reviews after products are loaded
+    await renderReviews();
+  }
+  init();
+
+</script>
+</body>
+</html>

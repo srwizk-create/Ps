@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>سلة المشتريات - PRO STORE</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fbfdff; --text:#2c3e50; --card:#ffffff; --brand:#4a90e2; --brand-2:#3475c4; --muted:#7f8c8d; --border:#e9ecef; --success:#27ae60; --danger:#e74c3c; }
+  body.dark{ --bg:#1c2431; --text:#ecf0f1; --card:#2c3e50; --brand:#3498db; --brand-2:#2980b9; --muted:#bdc3c7; --border:#34495e; --success:#2ecc71; --danger:#e74c3c; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Tajawal', sans-serif;transition:background-color .25s, color .25s}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+  .nav{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:16px 18px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand .logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:900;font-size:1.2rem}
+  .nav a, .nav button{color:#fff;text-decoration:none}
+  .pill{background:#ffffff22;border:1px solid #ffffff33;padding:8px 16px;border-radius:999px;backdrop-filter:blur(6px);cursor:pointer;transition:background-color .25s}
+  .pill:hover{background:#ffffff33}
+  .wrap{max-width:1100px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0, 1fr) 350px;gap:20px}
+  @media(max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+  .cart{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+  .cart h3{margin:8px 0 12px;font-size:1.4rem}
+  .cart-list{display:grid;gap:10px;max-height:60vh;overflow-y:auto;border-top:1px dashed var(--border);padding-top:10px}
+  .cart-item{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:10px;transition:background-color .2s}
+  .cart-item img{width:70px;height:70px;border-radius:12px;object-fit:contain;border:1px solid var(--border)}
+  .qty{display:flex;gap:6px;align-items:center}
+  .chip{font-size:.85rem;border:1px solid var(--border);padding:4px 10px;border-radius:999px}
+  .summary .row{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+  .summary .total{font-weight:900;font-size:1.4rem;border-top:2px solid var(--border);padding-top:10px}
+  .coupon{display:flex;gap:10px;margin-top:10px}
+  .coupon input, .address input{flex:1;width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);transition:border-color .25s}
+  input[type="text"]:focus{ border-color: var(--brand); outline: none; }
+  .btn{display:inline-block;background:var(--brand);color:#fff;border:none;border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:700;text-align:center;transition:background-color .25s, transform .1s}
+  .btn:hover{background:var(--brand-2);transform:translateY(-1px)}
+  .btn-outline{background:transparent;color:var(--brand);border:2px solid var(--brand);transition:background-color .25s, color .25s}
+  .btn-outline:hover{background:var(--brand);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="logo">PS</div>
+      <div>
+        <div style="font-weight:900;letter-spacing:1px;font-size:1.2rem">PRO STORE</div>
+        <div style="font-size:.85rem;opacity:.9">سلة المشتريات</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="pill" href="index.html">🛍️ العودة للمتجر</a>
+      <button class="pill" id="themeBtn" aria-label="تبديل الثيم">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="cart">
+    <h3>🛒 منتجاتك في السلة</h3>
+    <div class="cart-list" id="cartList"></div>
+  </div>
+  
+  <div class="summary">
+    <div class="cart">
+      <h3>ملخص الطلب</h3>
+      <div class="row"><span class="muted">الإجمالي الفرعي</span><span id="subTotal">0 ج.م</span></div>
+      <div class="row"><span class="muted">الخصم</span><span id="discountAmount">0 ج.م</span></div>
+      <div class="row total"><span>الإجمالي</span><span id="grandTotal">0 ج.م</span></div>
+
+      <div class="coupon">
+        <input id="couponInput" type="text" placeholder="أدخل كوبون الخصم">
+        <button id="applyCoupon" class="btn">تطبيق</button>
+      </div>
+      <div id="couponInfo" class="muted" style="min-height:20px;margin-top:6px"></div>
+      
+      <div class="address" style="margin-top:10px">
+        <input id="userAddressInput" type="text" placeholder="أدخل عنوان الشحن (مطلوب)">
+      </div>
+
+      <div style="margin-top:20px">
+        <button id="checkout" class="btn" style="width:100%">إتمام الشراء عبر واتساب</button>
+        <button id="clearCart" class="btn btn-outline" style="width:100%;margin-top:10px">تفريغ السلة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-analytics.js";
+
+  // Firebase configuration (نفس معلومات المتجر)
+  const firebaseConfig = {
+    apiKey: "AIzaSyALjr9g-whPuldHDhtYTe0gfsOeNFZSGhw",
+    authDomain: "pro-store-fcb23.firebaseapp.com",
+    projectId: "pro-store-fcb23",
+    storageBucket: "pro-store-fcb23.firebasestorage.app",
+    messagingSenderId: "803227736072",
+    appId: "1:803227736072:web:a053e9d2fc5a04ff7e99bd",
+    measurementId: "G-9GMF1NPSCJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const analytics = getAnalytics(app);
+
+  // ---------- Helpers (Storage) ----------
+  const LS_CART = "cart";
+  const LS_THEME = "theme";
+  const PHONE = "201022518190";
+
+  const get = (k, def) => JSON.parse(localStorage.getItem(k) || JSON.stringify(def));
+  const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+  // ---------- Theme ----------
+  const themeBtn = document.getElementById("themeBtn");
+  const applyTheme = () => {
+    const t = localStorage.getItem(LS_THEME) || "light";
+    document.body.classList.toggle("dark", t === "dark");
+    themeBtn.innerHTML = t === "dark" ? '☀️' : '🌙';
+  };
+  const toggleTheme = () => {
+    const cur = localStorage.getItem(LS_THEME) || "light";
+    localStorage.setItem(LS_THEME, cur === "light" ? "dark" : "light");
+    applyTheme();
+  };
+  themeBtn.addEventListener("click", toggleTheme);
+  applyTheme();
+
+  // ---------- Cart Logic (Full) ----------
+  const cartListBox = document.getElementById("cartList");
+  const subTotalEl = document.getElementById("subTotal");
+  const discountEl = document.getElementById("discountAmount");
+  const grandTotalEl = document.getElementById("grandTotal");
+  const couponInput = document.getElementById("couponInput");
+  const couponInfo = document.getElementById("couponInfo");
+  const userAddressInput = document.getElementById("userAddressInput");
+
+  const getCoupons = async () => {
+    try {
+      const querySnapshot = await getDocs(collection(db, "coupons"));
+      return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    } catch (e) {
+      console.error("Error fetching coupons: ", e);
+      return [];
+    }
+  };
+
+  const changeQty = (index, delta) => {
+    const cart = get(LS_CART, []);
+    if (!cart[index]) return;
+    cart[index].qty += delta;
+    if (cart[index].qty <= 0) cart.splice(index, 1);
+    set(LS_CART, cart);
+    renderCart();
+  };
+
+  const removeItem = (index) => {
+    const cart = get(LS_CART, []);
+    cart.splice(index, 1);
+    set(LS_CART, cart);
+    renderCart();
+  };
+
+  const calcTotals = async (cart, couponCode) => {
+    const coupons = await getCoupons();
+    
+    const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    let discount = 0;
+    let appliedCoupon = null;
+
+    // Apply coupon discount
+    const c = (coupons.find(x => x.code.toLowerCase() === (couponCode || "").toLowerCase() && x.active) || null);
+    if (c) {
+      if (c.type === "percent") {
+        discount = sub * (Number(c.value) / 100);
+      } else {
+        discount = Number(c.value);
+      }
+      appliedCoupon = c;
+    }
+
+    if (discount > sub) discount = sub;
+
+    const total = Math.max(0, sub - discount);
+    
+    return { sub, discount, total, appliedCoupon };
+  };
+
+  const renderCart = async () => {
+    const cart = get(LS_CART, []);
+    const couponCode = (couponInput.value || "").trim();
+    const { sub, discount, total, appliedCoupon } = await calcTotals(cart, couponCode);
+
+    cartListBox.innerHTML = cart.length ? cart.map((i, idx) => `
+      <div class="cart-item">
+        <img src="${i.image}" alt="${i.name}">
+        <div>
+          <div style="font-weight:700">${i.name}</div>
+          <div class="muted">${i.price} ج.م</div>
+          <div class="qty">
+            <button class="pill" onclick="changeQty(${idx}, -1)">−</button>
+            <span class="chip">${i.qty}</span>
+            <button class="pill" onclick="changeQty(${idx}, 1)">+</button>
+            <button class="pill" style="margin-inline-start:6px" onclick="removeItem(${idx})">حذف</button>
+          </div>
+        </div>
+        <div style="font-weight:800">${(i.price * i.qty).toFixed(0)} ج.م</div>
+      </div>
+    `).join("") : `<div class="muted" style="width:100%; text-align:center; padding: 20px;">السلة فارغة</div>`;
+
+    subTotalEl.textContent = `${sub.toFixed(0)} ج.م`;
+    discountEl.textContent = `-${discount.toFixed(0)} ج.م`;
+    grandTotalEl.textContent = `${total.toFixed(0)} ج.م`;
+
+    if (appliedCoupon) {
+      couponInfo.textContent = `تم تطبيق كوبون الخصم: ${appliedCoupon.code}`;
+    } else if (couponCode) {
+      couponInfo.textContent = "كوبون الخصم غير صالح";
+    } else {
+      couponInfo.textContent = "";
+    }
+  };
+
+  document.getElementById("applyCoupon").onclick = renderCart;
+  document.getElementById("clearCart").onclick = () => { set(LS_CART, []); renderCart(); };
+
+  document.getElementById("checkout").onclick = async () => {
+    const cart = get(LS_CART, []);
+    const userAddress = userAddressInput.value.trim();
+    if (!cart.length) {
+      alert("السلة فارغة");
+      return;
+    }
+    if (!userAddress) {
+      alert("الرجاء إدخال عنوان الشحن لإتمام الطلب.");
+      return;
+    }
+
+    const couponCode = (couponInput.value || "").trim();
+    const { sub, discount, total, appliedCoupon } = await calcTotals(cart, couponCode);
+
+    let msg = `مرحباً، أريد إتمام هذا الطلب:\n\n`;
+    msg += `العنوان: ${userAddress}\n\n`;
+    msg += cart.map(item => `- ${item.name} (×${item.qty}) بسعر ${item.price} ج.م للوحدة`).join("\n");
+    msg += `\n\nالإجمالي الفرعي: ${sub.toFixed(0)} ج.م`;
+    
+    if (discount > 0) {
+      msg += `\nالخصم: -${discount.toFixed(0)} ج.م (كوبون: ${appliedCoupon.code})`;
+    }
+    
+    msg += `\nالإجمالي النهائي: ${total.toFixed(0)} ج.م`;
+    
+    const url = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  };
+
+  window.changeQty = changeQty;
+  window.removeItem = removeItem;
+
+  renderCart();
+</script>
+</body>
+</html>
+
